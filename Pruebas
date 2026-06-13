@@ -13,70 +13,6 @@ local player = Players.LocalPlayer
 local jugador = player.Name
 local dispositivo = UserInputService.TouchEnabled and "📱 Celular" or "💻 PC"
 
--- ==================== SISTEMA DE NOTIFICACIONES ====================
-local function crearNotificacion(texto, color, duracion)
-    duracion = duracion or 2.5
-    local notiGui = Instance.new("ScreenGui")
-    notiGui.Name = "Notificacion"
-    notiGui.ResetOnSpawn = false
-    notiGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    notiGui.Parent = player:WaitForChild("PlayerGui")
-
-    local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(0, 380, 0, 90)
-    frame.Position = UDim2.new(0.5, -190, 0, 80)
-    frame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-    frame.BorderSizePixel = 0
-    frame.Parent = notiGui
-    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
-    
-    local stroke = Instance.new("UIStroke")
-    stroke.Thickness = 2
-    stroke.Color = color or Color3.fromRGB(80, 255, 120)
-    stroke.Parent = frame
-
-    local check = Instance.new("TextLabel")
-    check.Size = UDim2.new(0, 40, 0, 40)
-    check.Position = UDim2.new(0, 15, 0.5, -20)
-    check.BackgroundTransparency = 1
-    check.Text = "✅"
-    check.TextColor3 = Color3.fromRGB(80, 255, 120)
-    check.TextSize = 28
-    check.Font = Enum.Font.GothamBold
-    check.Parent = frame
-
-    local title = Instance.new("TextLabel")
-    title.Size = UDim2.new(1, -70, 0, 35)
-    title.Position = UDim2.new(0, 65, 0, 12)
-    title.BackgroundTransparency = 1
-    title.Text = texto
-    title.TextColor3 = Color3.fromRGB(255, 255, 255)
-    title.TextSize = 18
-    title.Font = Enum.Font.GothamBold
-    title.TextXAlignment = Enum.TextXAlignment.Left
-    title.Parent = frame
-
-    local desc = Instance.new("TextLabel")
-    desc.Size = UDim2.new(1, -70, 0, 35)
-    desc.Position = UDim2.new(0, 65, 0, 42)
-    desc.BackgroundTransparency = 1
-    desc.Text = "EDER2302 PANEL"
-    desc.TextColor3 = Color3.fromRGB(160, 160, 180)
-    desc.TextSize = 14
-    desc.Font = Enum.Font.Gotham
-    desc.TextXAlignment = Enum.TextXAlignment.Left
-    desc.Parent = frame
-
-    frame.Position = UDim2.new(0.5, -190, 0, -100)
-    TweenService:Create(frame, TweenInfo.new(0.4, Enum.EasingStyle.Quint), {Position = UDim2.new(0.5, -190, 0, 80)}):Play()
-
-    task.delay(duracion, function()
-        TweenService:Create(frame, TweenInfo.new(0.4, Enum.EasingStyle.Quint), {Position = UDim2.new(0.5, -190, 0, -100)}):Play()
-        task.wait(0.4)
-        notiGui:Destroy()
-    end)
-end
-
 -- ==================== PANTALLA DE CLAVE ====================
 local keyGui = Instance.new("ScreenGui")
 keyGui.Name = "KeySystem"
@@ -191,13 +127,11 @@ verifyBtn.MouseButton1Click:Connect(function()
     if keyBox.Text == claveCorrecta then
         keyStatus.TextColor3 = Color3.fromRGB(100, 255, 150)
         keyStatus.Text = "✅ Clave correcta! Cargando..."
-        crearNotificacion("KEY CORRECTA", Color3.fromRGB(80, 255, 120), 2)
         task.wait(1) keyGui:Destroy() cargarPantallaCarga()
     else
         keyStatus.TextColor3 = Color3.fromRGB(255, 100, 100)
         keyStatus.Text = "❌ Clave incorrecta. Intenta nuevamente"
         keyBox.Text = ""
-        crearNotificacion("KEY INCORRECTA", Color3.fromRGB(255, 80, 80), 2.5)
     end
 end)
 
@@ -343,29 +277,24 @@ function crearMenuPrincipal()
     Instance.new("UIStroke", closeBtn).Thickness = 1
     Instance.new("UIStroke", closeBtn).Color = Color3.fromRGB(255, 120, 120)
 
-    -- 📜 BARRA DESPLAZABLE MEJORADA (MUCHO MÁS RECORRIDO)
+    -- 📜 SCROLL MEJORADO: permite deslizar hasta el final
     local content = Instance.new("ScrollingFrame")
     content.Size = UDim2.new(1,-20,1,-85)
     content.Position = UDim2.new(0,10,0,75)
     content.BackgroundTransparency = 1
-    content.ScrollBarThickness = 8 -- Un poco más gruesa para mejor control
+    content.ScrollBarThickness = 7
     content.ScrollBarImageColor3 = Color3.fromRGB(90, 190, 255)
-    content.ScrollBarImageTransparency = 0.15
+    content.ScrollBarImageTransparency = 0.2
     content.ScrollingEnabled = true
-    content.ScrollingDirection = Enum.ScrollingDirection.Y -- Solo vertical
-    content.CanvasSize = UDim2.new(0, 0, 1000, 0) -- Espacio máximo inicial muy amplio
-    content.ElasticBehavior = Enum.ElasticBehavior.Always -- Rebote suave al final
-    content.ScrollingEnabled = true
+    content.CanvasSize = UDim2.new(0, 0, 2.2, 0) -- Espacio extra para deslizar
     content.Parent = mainFrame
 
     local list = Instance.new("UIListLayout")
     list.Padding = UDim.new(0,14)
     list.SortOrder = Enum.SortOrder.LayoutOrder
-    list.HorizontalAlignment = Enum.HorizontalAlignment.Center
     list.Parent = content
-    -- Ajuste automático perfecto al tamaño real del contenido
     list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        content.CanvasSize = UDim2.new(0, 0, list.AbsoluteContentSize.Y + 50, 0) -- +50px extra de seguridad
+        content.CanvasSize = UDim2.new(0, 0, 0, list.AbsoluteContentSize.Y + 20) -- Ajuste automático
     end)
 
     -- Variables
@@ -455,14 +384,12 @@ function crearMenuPrincipal()
             connections.speed:Disconnect() connections.speed = nil
             if humanoid then humanoid.WalkSpeed = velocidadNormal end
             speedBtn.Text = "Speed : OFF" speedBtn.TextColor3 = Color3.fromRGB(255,90,90)
-            crearNotificacion("Speed DESACTIVADO", Color3.fromRGB(255, 80, 80))
         else
             local spd = tonumber(speedBox.Text) or 120
             connections.speed = RunService.Heartbeat:Connect(function()
                 if humanoid then humanoid.WalkSpeed = spd end
             end)
             speedBtn.Text = "Speed : ON ("..spd..")" speedBtn.TextColor3 = Color3.fromRGB(80,255,120)
-            crearNotificacion("Speed ACTIVADO ("..spd..")", Color3.fromRGB(80, 255, 120))
         end
     end)
 
@@ -498,7 +425,6 @@ function crearMenuPrincipal()
             connections.jump:Disconnect() connections.jump = nil
             jumpBtn.Text = "JumpPower : OFF" jumpBtn.TextColor3 = Color3.fromRGB(255,90,90)
             if humanoid then humanoid.JumpPower = 50 humanoid.JumpHeight = 7.2 end
-            crearNotificacion("JumpPower DESACTIVADO", Color3.fromRGB(255, 80, 80))
         else
             local jp = tonumber(jumpBox.Text) or 200
             if humanoid then humanoid.JumpPower = jp humanoid.JumpHeight = jp end
@@ -506,7 +432,6 @@ function crearMenuPrincipal()
                 if humanoid then humanoid.JumpPower = jp end
             end)
             jumpBtn.Text = "JumpPower : ON ("..jp..")" jumpBtn.TextColor3 = Color3.fromRGB(80,255,120)
-            crearNotificacion("JumpPower ACTIVADO ("..jp..")", Color3.fromRGB(80, 255, 120))
         end
     end)
 
@@ -516,13 +441,11 @@ function crearMenuPrincipal()
         if connections.inf then
             connections.inf:Disconnect() connections.inf = nil
             infBtn.Text = "Infinite Jump : OFF" infBtn.TextColor3 = Color3.fromRGB(255,90,90)
-            crearNotificacion("Infinite Jump DESACTIVADO", Color3.fromRGB(255, 80, 80))
         else
             connections.inf = UserInputService.JumpRequest:Connect(function()
                 if humanoid then humanoid:ChangeState(Enum.HumanoidStateType.Jumping) end
             end)
             infBtn.Text = "Infinite Jump : ON" infBtn.TextColor3 = Color3.fromRGB(80,255,120)
-            crearNotificacion("Infinite Jump ACTIVADO", Color3.fromRGB(80, 255, 120))
         end
     end)
 
@@ -533,7 +456,6 @@ function crearMenuPrincipal()
             connections.god:Disconnect() connections.god = nil
             if connections.respawnGod then connections.respawnGod:Disconnect() connections.respawnGod = nil end
             godBtn.Text = "God Mode : OFF" godBtn.TextColor3 = Color3.fromRGB(255,90,90)
-            crearNotificacion("God Mode DESACTIVADO", Color3.fromRGB(255, 80, 80))
         else
             godBtn.Text = "God Mode : ON" godBtn.TextColor3 = Color3.fromRGB(255, 200, 0)
             connections.god = RunService.Heartbeat:Connect(function()
@@ -549,7 +471,6 @@ function crearMenuPrincipal()
                 h.MaxHealth = math.huge h.Health = math.huge
                 h:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
             end)
-            crearNotificacion("God Mode ACTIVADO", Color3.fromRGB(255, 200, 0))
         end
     end)
 
@@ -562,14 +483,12 @@ function crearMenuPrincipal()
             Workspace.Gravity = normalGravity
             gravBtn.Text = "Low Gravity : OFF"
             gravBtn.TextColor3 = Color3.fromRGB(255,90,90)
-            crearNotificacion("Low Gravity DESACTIVADO", Color3.fromRGB(255, 80, 80))
         else
             connections.gravity = RunService.Heartbeat:Connect(function()
                 Workspace.Gravity = 25
             end)
             gravBtn.Text = "Low Gravity : ON"
             gravBtn.TextColor3 = Color3.fromRGB(80,255,120)
-            crearNotificacion("Low Gravity ACTIVADO", Color3.fromRGB(80, 255, 120))
         end
     end)
 
@@ -582,7 +501,6 @@ function crearMenuPrincipal()
                 if p:IsA("BasePart") then p.CanCollide = true end
             end
             noclipBtn.Text = "No Clip : OFF" noclipBtn.TextColor3 = Color3.fromRGB(255,90,90)
-            crearNotificacion("No Clip DESACTIVADO", Color3.fromRGB(255, 80, 80))
         else
             connections.noclip = RunService.Stepped:Connect(function()
                 if root then
@@ -592,7 +510,6 @@ function crearMenuPrincipal()
                 end
             end)
             noclipBtn.Text = "No Clip : ON" noclipBtn.TextColor3 = Color3.fromRGB(80,255,120)
-            crearNotificacion("No Clip ACTIVADO", Color3.fromRGB(80, 255, 120))
         end
     end)
 
@@ -602,11 +519,9 @@ function crearMenuPrincipal()
         espActivo = not espActivo
         if espActivo then
             espBtn.Text = "ESP : ON" espBtn.TextColor3 = Color3.fromRGB(80,255,120)
-            crearNotificacion("ESP LISTO", Color3.fromRGB(80, 255, 120), 3)
-            crearNotificacion("Activa los botones para ver jugadores e inventario", Color3.fromRGB(120, 200, 255), 3.5)
             connections.esp = RunService.RenderStepped:Connect(function()
                 for _,p in ipairs(Players:GetPlayers()) do
-                    if p \~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") and p.Character:FindFirstChild("Humanoid") and p.Character.Humanoid.Health > 0 then
+                    if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") and p.Character:FindFirstChild("Humanoid") and p.Character.Humanoid.Health > 0 then
                         local parte = p.Character.HumanoidRootPart
                         local dist = (root.Position - parte.Position).Magnitude
                         local vector, visible = Workspace.CurrentCamera:WorldToViewportPoint(parte.Position)
@@ -643,7 +558,6 @@ function crearMenuPrincipal()
             if connections.esp then connections.esp:Disconnect() connections.esp = nil end
             for _,etq in pairs(etiquetasESP) do if etq then etq.Parent:Destroy() end end
             etiquetasESP = {}
-            crearNotificacion("ESP DESACTIVADO", Color3.fromRGB(255, 80, 80))
         end
     end)
 
@@ -654,10 +568,9 @@ function crearMenuPrincipal()
         if espInventarioActivo then
             espInvBtn.Text = "ESP Inventario : ON"
             espInvBtn.TextColor3 = Color3.fromRGB(80,255,120)
-            crearNotificacion("ESP Inventario ACTIVADO", Color3.fromRGB(80, 255, 120))
             connections.espInv = RunService.RenderStepped:Connect(function()
                 for _,p in ipairs(Players:GetPlayers()) do
-                    if p \~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
                         local parte = p.Character.HumanoidRootPart
                         local hum = p.Character:FindFirstChild("Humanoid")
                         if not hum or hum.Health <= 0 then
@@ -714,7 +627,6 @@ function crearMenuPrincipal()
             for k,etq in pairs(etiquetasESP) do
                 if k:sub(1,4) == "Inv_" then etq.Parent:Destroy() etiquetasESP[k] = nil end
             end
-            crearNotificacion("ESP Inventario DESACTIVADO", Color3.fromRGB(255, 80, 80))
         end
     end)
 
@@ -773,13 +685,11 @@ function crearMenuPrincipal()
         if aimbotActivo then
             aimbotBtn.Text = "Aimbot : ON"
             aimbotBtn.TextColor3 = Color3.fromRGB(80,255,120)
-            circuloFOV.Visible = true
-            crearNotificacion("Aimbot ACTIVADO", Color3.fromRGB(80, 255, 120))
+            circuloFOV.Visible = true -- ✅ Aparece SOLO al activar
         else
             aimbotBtn.Text = "Aimbot : OFF"
             aimbotBtn.TextColor3 = Color3.fromRGB(255,90,90)
-            circuloFOV.Visible = false
-            crearNotificacion("Aimbot DESACTIVADO", Color3.fromRGB(255, 80, 80))
+            circuloFOV.Visible = false -- ✅ Se oculta al desactivar
         end
     end)
 
@@ -790,7 +700,7 @@ function crearMenuPrincipal()
         local mejorDistancia = math.huge
 
         for _, objetivo in ipairs(Players:GetPlayers()) do
-            if objetivo \~= player and objetivo.Character and objetivo.Character:FindFirstChild("HumanoidRootPart") and objetivo.Character:FindFirstChild("Humanoid") and objetivo.Character.Humanoid.Health > 0 then
+            if objetivo ~= player and objetivo.Character and objetivo.Character:FindFirstChild("HumanoidRootPart") and objetivo.Character:FindFirstChild("Humanoid") and objetivo.Character.Humanoid.Health > 0 then
                 local parteObjetivo = apuntarCabeza and objetivo.Character:FindFirstChild("Head") or objetivo.Character.HumanoidRootPart
                 if not parteObjetivo then continue end
 
